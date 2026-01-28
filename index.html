@@ -1,218 +1,279 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Таймер до свадьбы</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wedding Countdown</title>
 
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-  <style>
-    :root{
-      --bg: #050505;
-      --bg2:#0b0b0b;
-      --gold:#d6b35c;
-      --gold2:#f2df9a;
-      --text:#f5f5f5;
-      --muted: rgba(245,245,245,.75);
-      --card: rgba(255,255,255,.06);
-      --stroke: rgba(214,179,92,.35);
-      --shadow: 0 18px 50px rgba(0,0,0,.55);
-    }
+<style>
+  :root{
+    --gold:#d6b35c;
+    --gold2:#f2df9a;
+    --bg:#050505;
+    --text:#f5f5f5;
+  }
 
-    *{ margin:0; padding:0; box-sizing:border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+  body{background:var(--bg);color:var(--text);}
+  .container{width:100%;max-width:1080px;margin:0 auto;}
 
-    body{
-      background:
-        radial-gradient(1200px 700px at 50% 0%, rgba(214,179,92,.12), transparent 55%),
-        radial-gradient(900px 600px at 50% 100%, rgba(214,179,92,.08), transparent 55%),
-        linear-gradient(180deg, var(--bg), var(--bg2));
-      color: var(--text);
-      min-height: 100vh;
-    }
+  /* ====== ВАЖНО: строго 9:16, под телефон 1080x1920 ====== */
+  .media-9x16{
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    aspect-ratio: 9 / 16;     /* фиксируем кадр */
+    position: relative;
+    overflow: hidden;
+    background: #000;
+  }
 
-    /* Мобильный макет: экран = 100vw, но ограничение 1080px (под 1080-ширину дизайна) */
-    .container{
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      background: transparent;
-    }
+  /* Видео занимает ровно этот кадр */
+  .media-9x16 video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit: cover;        /* чтобы заполнить кадр */
+    object-position: center;
+  }
 
-    /* Изображения на всю ширину */
-    .hero-img{
-      width: 100%;
-      display: block;
-      height: auto;
-    }
+  /* PNG overlay — точно в тот же кадр */
+  .media-9x16 .overlay{
+    position:absolute;
+    inset:0;
+    z-index:2;
+    pointer-events:none;
+  }
 
-    /* Секция таймера */
-    .timer-section{
-      padding: 26px 18px 28px;
-      text-align: center;
-      position: relative;
-    }
+  .media-9x16 .overlay img{
+    width:100%;
+    height:100%;
+    object-fit: cover;        /* СТАВИМ ТО ЖЕ, ЧТО И У ВИДЕО */
+    object-position:center;
+    display:block;
+  }
 
-    /* тонкая люкс-линия сверху/снизу */
-    .timer-section::before,
-    .timer-section::after{
-      content:"";
-      display:block;
-      height:1px;
-      background: linear-gradient(90deg, transparent, var(--stroke), transparent);
-      margin: 10px 0 18px;
-    }
-    .timer-section::after{ margin: 18px 0 0; }
+  /* легкое люкс-затемнение для видео-блоков */
+  .media-9x16::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0,0,0,.45),
+      rgba(0,0,0,.10),
+      rgba(0,0,0,.55)
+    );
+    z-index:1;
+  }
 
-    .title{
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: .2px;
-      margin-bottom: 12px;
-      color: var(--text);
-    }
+  /* ===== ТАЙМЕР С ВИДЕО-ФОНОМ (обрезается под секцию) ===== */
+  .timer-section{
+    position: relative;
+    overflow: hidden;
+    padding: 34px 16px 44px;
+    text-align:center;
+    border-top: 1px solid rgba(214,179,92,.18);
+    border-bottom: 1px solid rgba(214,179,92,.18);
+  }
 
-    .subtitle{
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 18px;
-      line-height: 1.45;
-    }
+  .timer-bg{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    background:#000;
+  }
 
-    #timer{
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin: 16px 0 18px;
-    }
+  .timer-bg video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit: cover;        /* обрезка под фон таймера */
+    object-position: center;  /* можно менять: 50% 30% */
+    filter: saturate(1.05) contrast(1.05);
+  }
 
-    .time-unit{
-      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
-      border: 1px solid rgba(214,179,92,.22);
-      border-radius: 16px;
-      padding: 16px 12px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(6px);
-    }
+  /* люкс затемнение + золотой свет поверх видео таймера */
+  .timer-section::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:1;
+    background:
+      radial-gradient(700px 320px at 50% 0%, rgba(214,179,92,.18), transparent 60%),
+      linear-gradient(180deg, rgba(0,0,0,.78), rgba(0,0,0,.62), rgba(0,0,0,.82));
+  }
 
-    .time-value{
-      font-size: 44px;
-      font-weight: 800;
-      line-height: 1;
-      color: var(--gold2);
-      text-shadow: 0 2px 10px rgba(0,0,0,.55);
-    }
+  /* контент таймера поверх */
+  .timer-section > *{
+    position: relative;
+    z-index: 2;
+  }
 
-    .time-label{
-      margin-top: 8px;
-      font-size: 12px;
-      letter-spacing: 1.6px;
-      text-transform: uppercase;
-      color: rgba(214,179,92,.9);
-      font-weight: 700;
-    }
+  .title{
+    font-size:28px;
+    font-weight:800;
+    letter-spacing:.2px;
+    margin-bottom:18px;
+    text-shadow: 0 10px 30px rgba(0,0,0,.65);
+  }
 
-    .wedding-date{
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 12px 16px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.05);
-      border: 1px solid rgba(214,179,92,.22);
-      color: var(--text);
-      font-weight: 600;
-      box-shadow: 0 12px 35px rgba(0,0,0,.45);
-    }
+  #timer{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    margin-bottom:18px;
+  }
 
-    .wedding-date i{ color: var(--gold); }
+  .time-unit{
+    border:1px solid rgba(214,179,92,.42);
+    border-radius:16px;
+    padding:16px 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+    box-shadow: 0 18px 45px rgba(0,0,0,.55);
+    backdrop-filter: blur(8px);
+  }
 
-    footer{
-      padding: 18px 12px 26px;
-      text-align: center;
-      color: rgba(245,245,245,.75);
-      font-size: 13px;
-    }
+  .time-value{
+    font-size:42px;
+    font-weight:800;
+    color:var(--gold2);
+    text-shadow: 0 10px 30px rgba(0,0,0,.7);
+  }
 
-    /* Если экран чуть шире — делаем 4 колонки (красиво на больших телефонах/планшетах) */
-    @media (min-width: 520px){
-      #timer{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .title{ font-size: 32px; }
-      .time-value{ font-size: 46px; }
-    }
-  </style>
+  .time-label{
+    margin-top:6px;
+    font-size:12px;
+    letter-spacing:1.4px;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+
+  .wedding-date{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 18px;
+    border-radius:999px;
+    border:1px solid rgba(214,179,92,.35);
+    background:rgba(255,255,255,.06);
+    font-weight:600;
+    box-shadow: 0 12px 35px rgba(0,0,0,.45);
+  }
+
+  footer{
+    text-align:center;
+    padding:18px;
+    font-size:13px;
+    color:rgba(255,255,255,.7);
+  }
+
+  @media (min-width:520px){
+    #timer{grid-template-columns:repeat(4,1fr);}
+    .title{font-size:32px;}
+  }
+</style>
 </head>
+
 <body>
-  <div class="container">
+<div class="container">
 
-    <!-- PNG 1: на всю ширину -->
-    <img class="hero-img" src="img/1.png" alt="Фото 1">
+  <!-- БЛОК 1: видео 9:16 + png overlay точно по размеру -->
+  <section class="media-9x16">
+    <video autoplay muted loop playsinline>
+      <source src="video/1.mp4" type="video/mp4">
+    </video>
 
-    <section class="timer-section">
-      <div class="title">До свадьбы осталось</div>
+    <div class="overlay">
+      <img src="img/1.png" alt="Overlay 1">
+    </div>
+  </section>
 
-      <div id="timer">
-        <div class="time-unit">
-          <div class="time-value" id="days">00</div>
-          <div class="time-label">Дней</div>
-        </div>
-        <div class="time-unit">
-          <div class="time-value" id="hours">00</div>
-          <div class="time-label">Часов</div>
-        </div>
-        <div class="time-unit">
-          <div class="time-value" id="minutes">00</div>
-          <div class="time-label">Минут</div>
-        </div>
-        <div class="time-unit">
-          <div class="time-value" id="seconds">00</div>
-          <div class="time-label">Секунд</div>
-        </div>
+  <!-- ТАЙМЕР: видео в фоне (обрезка под секцию таймера) -->
+  <section class="timer-section">
+    <div class="timer-bg">
+      <!-- можешь заменить на другое видео: video/2.mp4 или отдельный файл video/bg.mp4 -->
+      <video autoplay muted loop playsinline>
+        <source src="video/1.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="title">До свадьбы осталось</div>
+
+    <div id="timer">
+      <div class="time-unit">
+        <div class="time-value" id="days">00</div>
+        <div class="time-label">Дней</div>
       </div>
-
-      <div class="wedding-date">
-        
-        <span>26 июля 2026 года • 17:00</span>
+      <div class="time-unit">
+        <div class="time-value" id="hours">00</div>
+        <div class="time-label">Часов</div>
       </div>
-    </section>
+      <div class="time-unit">
+        <div class="time-value" id="minutes">00</div>
+        <div class="time-label">Минут</div>
+      </div>
+      <div class="time-unit">
+        <div class="time-value" id="seconds">00</div>
+        <div class="time-label">Секунд</div>
+      </div>
+    </div>
 
-    <!-- PNG 2: на всю ширину -->
-    <img class="hero-img" src="img/2.png" alt="Фото 2">
+    <div class="wedding-date">
+      <i class="fa-solid fa-ring"></i> 26 июля 2026 • 17:00
+    </div>
+  </section>
 
-    <footer>© 2026 Тимур — Сабина</footer>
-  </div>
+  <!-- БЛОК 2: видео 9:16 + png overlay точно по размеру -->
+  <section class="media-9x16">
+    <video autoplay muted loop playsinline>
+      <source src="video/2.mp4" type="video/mp4">
+    </video>
 
-  <script>
-    // ВАЖНО: месяцы в JS: 0=янв ... 6=июль ... 11=дек
-    const weddingDate = new Date(2026, 6, 26, 17, 0, 0);
+    <div class="overlay">
+      <img src="img/2.png" alt="Overlay 2">
+    </div>
+  </section>
 
-    function updateTimer() {
-      const now = new Date();
-      const timeLeft = weddingDate - now;
+  <footer>© 2026 Тимур — Сабина</footer>
 
-      if (timeLeft <= 0) {
-        document.getElementById('days').textContent = '00';
-        document.getElementById('hours').textContent = '00';
-        document.getElementById('minutes').textContent = '00';
-        document.getElementById('seconds').textContent = '00';
-        document.querySelector('.title').innerHTML = '<i class="fa-solid fa-champagne-glasses"></i> Свадьба состоялась!';
-        return;
-      }
+</div>
 
-      const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+<script>
+  // ВАЖНО: месяцы в JS: 0=янв ... 6=июль ... 11=дек
+  const weddingDate = new Date(2026, 6, 26, 17, 0, 0); // 26 июля 2026 17:00
 
-      document.getElementById('days').textContent = String(days).padStart(2, '0');
-      document.getElementById('hours').textContent = String(hours).padStart(2, '0');
-      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
-      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+  function updateTimer(){
+    const now = new Date();
+    const diff = weddingDate - now;
+
+    if(diff <= 0){
+      document.querySelector('.title').innerHTML =
+        '<i class="fa-solid fa-champagne-glasses"></i> Свадьба состоялась!';
+      days.textContent = '00';
+      hours.textContent = '00';
+      minutes.textContent = '00';
+      seconds.textContent = '00';
+      return;
     }
 
-    updateTimer();
-    setInterval(updateTimer, 1000);
-  </script>
+    const d = Math.floor(diff / (1000*60*60*24));
+    const h = Math.floor((diff / (1000*60*60)) % 24);
+    const m = Math.floor((diff / (1000*60)) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+
+    days.textContent = String(d).padStart(2,'0');
+    hours.textContent = String(h).padStart(2,'0');
+    minutes.textContent = String(m).padStart(2,'0');
+    seconds.textContent = String(s).padStart(2,'0');
+  }
+
+  updateTimer();
+  setInterval(updateTimer, 1000);
+</script>
 </body>
 </html>
