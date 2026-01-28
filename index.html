@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таймер до свадьбы</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root{
+      --bg: #050505;
+      --bg2:#0b0b0b;
+      --gold:#d6b35c;
+      --gold2:#f2df9a;
+      --text:#f5f5f5;
+      --muted: rgba(245,245,245,.75);
+      --card: rgba(255,255,255,.06);
+      --stroke: rgba(214,179,92,.35);
+      --shadow: 0 18px 50px rgba(0,0,0,.55);
+    }
+
+    *{ margin:0; padding:0; box-sizing:border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+
+    body{
+      background:
+        radial-gradient(1200px 700px at 50% 0%, rgba(214,179,92,.12), transparent 55%),
+        radial-gradient(900px 600px at 50% 100%, rgba(214,179,92,.08), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Мобильный макет: экран = 100vw, но ограничение 1080px (под 1080-ширину дизайна) */
+    .container{
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      background: transparent;
+    }
+
+    /* Изображения на всю ширину */
+    .hero-img{
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+
+    /* Секция таймера */
+    .timer-section{
+      padding: 26px 18px 28px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* тонкая люкс-линия сверху/снизу */
+    .timer-section::before,
+    .timer-section::after{
+      content:"";
+      display:block;
+      height:1px;
+      background: linear-gradient(90deg, transparent, var(--stroke), transparent);
+      margin: 10px 0 18px;
+    }
+    .timer-section::after{ margin: 18px 0 0; }
+
+    .title{
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: .2px;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .subtitle{
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    #timer{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0 18px;
+    }
+
+    .time-unit{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid rgba(214,179,92,.22);
+      border-radius: 16px;
+      padding: 16px 12px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+
+    .time-value{
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--gold2);
+      text-shadow: 0 2px 10px rgba(0,0,0,.55);
+    }
+
+    .time-label{
+      margin-top: 8px;
+      font-size: 12px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: rgba(214,179,92,.9);
+      font-weight: 700;
+    }
+
+    .wedding-date{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(214,179,92,.22);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 12px 35px rgba(0,0,0,.45);
+    }
+
+    .wedding-date i{ color: var(--gold); }
+
+    footer{
+      padding: 18px 12px 26px;
+      text-align: center;
+      color: rgba(245,245,245,.75);
+      font-size: 13px;
+    }
+
+    /* Если экран чуть шире — делаем 4 колонки (красиво на больших телефонах/планшетах) */
+    @media (min-width: 520px){
+      #timer{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .title{ font-size: 32px; }
+      .time-value{ font-size: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- PNG 1: на всю ширину -->
+    <img class="hero-img" src="img/1.png" alt="Фото 1">
+
+    <section class="timer-section">
+      <div class="title">До свадьбы осталось</div>
+
+      <div id="timer">
+        <div class="time-unit">
+          <div class="time-value" id="days">00</div>
+          <div class="time-label">Дней</div>
+        </div>
+        <div class="time-unit">
+          <div class="time-value" id="hours">00</div>
+          <div class="time-label">Часов</div>
+        </div>
+        <div class="time-unit">
+          <div class="time-value" id="minutes">00</div>
+          <div class="time-label">Минут</div>
+        </div>
+        <div class="time-unit">
+          <div class="time-value" id="seconds">00</div>
+          <div class="time-label">Секунд</div>
+        </div>
+      </div>
+
+      <div class="wedding-date">
+        
+        <span>26 июля 2026 года • 17:00</span>
+      </div>
+    </section>
+
+    <!-- PNG 2: на всю ширину -->
+    <img class="hero-img" src="img/2.png" alt="Фото 2">
+
+    <footer>© 2026 Тимур — Сабина</footer>
+  </div>
+
+  <script>
+    // ВАЖНО: месяцы в JS: 0=янв ... 6=июль ... 11=дек
+    const weddingDate = new Date(2026, 6, 26, 17, 0, 0);
+
+    function updateTimer() {
+      const now = new Date();
+      const timeLeft = weddingDate - now;
+
+      if (timeLeft <= 0) {
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        document.querySelector('.title').innerHTML = '<i class="fa-solid fa-champagne-glasses"></i> Свадьба состоялась!';
+        return;
+      }
+
+      const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+      document.getElementById('days').textContent = String(days).padStart(2, '0');
+      document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>
